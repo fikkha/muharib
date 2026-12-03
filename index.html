@@ -637,9 +637,11 @@ const IDB=(()=>{let dbp;const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=ind
 
 // ================= طبقة الذكاء الاصطناعي =================
 // المفاتيح ما تنحط في التطبيق أبدًا — تنحفظ كأسرار في خادم وسيط (Cloudflare Worker) وهو اللي يكلّم OpenAI / Claude / Gemini عبر واجهاتهم الرسمية.
-const AIP={demo:['تجريبي','Demo'],openai:['OpenAI','OpenAI'],anthropic:['Claude','Claude'],gemini:['Gemini','Gemini']};
+// FIKKHA AI Worker (Gemini) — the key lives only in Cloudflare as a secret
+const AIW='https://raff-ai.dentistalfahad.workers.dev';
+const AIP={gemini:['Gemini','Gemini'],demo:['تجريبي','Demo']};
 const AI={
- cfg(){return Object.assign({p:'demo',url:''},S.set.ai||{})},
+ cfg(){const c=Object.assign({p:'gemini',url:AIW},S.set.ai||{});if(!AIP[c.p])c.p='gemini';if(!c.url)c.url=AIW;return c},
  live(){const c=AI.cfg();return c.p!=='demo'&&/^https:\/\/[^\s]+$/.test(c.url||'')},
  label(){const c=AI.cfg();return AI.live()?AIP[c.p][S.lang==='en'?1:0]:X('الوضع التجريبي','Demo Mode')},
  async ask(task,payload){const c=AI.cfg();const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
@@ -660,10 +662,10 @@ const CH={wa:['واتساب','WhatsApp','#22A06B'],sms:['الرسائل','Messag
 
 // ================= البيانات =================
 const KEY='mahab_v1';
-const fresh=()=>({lang:'ar',user:{name:''},items:[],hist:[],set:{theme:'auto',ai:{p:'demo',url:''},alarm:10},flags:{intro:false,notice:false,asked:false,ocr:false}});
+const fresh=()=>({lang:'ar',user:{name:''},items:[],hist:[],set:{theme:'auto',ai:{p:'gemini',url:AIW},alarm:10},flags:{intro:false,notice:false,asked:false,ocr:false}});
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S)S=fresh();
-{const f=fresh();S.set=Object.assign(f.set,S.set||{});S.flags=Object.assign(f.flags,S.flags||{});S.user=S.user||{name:''};S.items=S.items||[];S.hist=S.hist||[]}
+{const f=fresh();S.set=Object.assign(f.set,S.set||{});S.flags=Object.assign(f.flags,S.flags||{});if(!S.flags.ai2){S.set.ai={p:'gemini',url:AIW};S.flags.ai2=true}S.user=S.user||{name:''};S.items=S.items||[];S.hist=S.hist||[]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast(X('الذاكرة مليانة — ما انحفظ','Storage full — not saved'))}};
 const byId=id=>S.items.find(x=>x.id===id);
 
