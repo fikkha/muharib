@@ -552,6 +552,37 @@ nav.tabs .hm .c{background:linear-gradient(150deg,#3FB4FF,#1279D9);box-shadow:0 
 .srs .snone{padding:14px 6px 6px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}.srs .snone b{color:var(--ink)}
 .srhl{animation:srhl 1.6s ease-out}@keyframes srhl{0%,40%{box-shadow:0 0 0 3px var(--blue)}100%{box-shadow:0 0 0 0 transparent}}
 @media (min-width:760px){.sheet-bg.srbg{align-items:flex-start;padding-top:8vh}.srbg .sheet.srs{max-width:640px;max-height:80vh;margin:0 auto}}
+/* ===== less scrolling + app feel (2026-12-04) ===== */
+html,body{overscroll-behavior-y:none}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden}
+.mini>.ms{width:auto}
+.mini:not(.fill)>.ms:nth-child(n+4){display:none}
+.mini>.ms.empty2{grid-column:1/-1}
+@media (max-width:759px){.quad>.topband{flex:.75 1 0;min-height:96px}}
+@media (max-width:759px) and (max-height:700px){main.mhome{overflow-y:auto;-webkit-overflow-scrolling:touch}.quad{flex:none}.quad>.qc,.quad>.topband{flex:none}.quad>.topband{min-height:84px}.quad .rowx{flex:none}.mini>.ms,.rowx>.ms{min-height:64px}}
+.qh{margin-bottom:5px}
+.mini>.ms{padding:3px 2px;gap:2px}
+.mini>.ms>*{flex:none}
+.mini>.ms .ic{width:32px;height:32px}.mini>.ms .ic svg{width:23px;height:23px}
+.seg button{min-height:44px;min-width:44px}
+.sheet>.btn.big2{position:sticky;bottom:0;z-index:3;box-shadow:0 -10px 14px -2px var(--bg),0 8px 0 0 var(--bg)}
+.hb{width:44px;height:44px}
+.qh{min-height:44px}
+.acts2 button{height:44px;min-width:44px}
+.drow .tx{min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.drow{padding-block:6px}
+details.grp{padding:0 12px}
+details.grp>summary.set{border-bottom:0;min-height:52px;padding:6px 0}
+details.grp[open]>summary.set{border-bottom:1px solid var(--line)}
+details.grp .gch{flex:none;color:var(--muted);display:flex;transition:transform .2s}
+details.grp .gch svg{width:18px;height:18px}
+details.grp[open] .gch{transform:rotate(-90deg)}
+[dir=ltr] details.grp .gch{transform:scaleX(-1)}[dir=ltr] details.grp[open] .gch{transform:rotate(-90deg)}
+details.grp .gb{padding:8px 0 10px}
+details.grp .gb>.set:last-child{border-bottom:0}
+details.grp .cap{margin:0}
+@media (min-width:760px){.grps{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:start}}
+@media (min-width:1100px){.mini{grid-template-columns:repeat(4,minmax(0,1fr))}.mini:not(.fill)>.ms:nth-child(4){display:flex}}
 </style>
 </head>
 <body>
@@ -870,27 +901,25 @@ function logV(){return `<div class="info">${I.shield}<span>${X('كل شي سوا
 // ---------- حسابي ----------
 const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${cur===v?'on':''}" data-a="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
 const SHORT_URL=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'?t=';
+const GO={};document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details.grp[data-g]'))GO[d.dataset.g]=d.open},true);
 function meV(){const c=AI.cfg();
  const cap=[[X('مهام من أي كلام','Tasks from any text'),X('يقسّم وينفّذ على طول','Splits and does it at once'),'y',X('حتى كلام طويل من أي AI','Even long AI text')],[X('شخص / سري / دفع','Person / secret / payment'),X('يوقف وينبهك','Stops and alerts you'),'y',X('ما يحفظ الأسرار','Never stores secrets')],[X('تذكير / موعد','Reminder / event'),X('ينحفظ بمحارب + التقويم','Saved in Muharib + Calendar'),'y',X('التقويم ضغطة منك','Calendar = one tap')],[X('ملاحظة','Note'),X('داخل محارب / الملاحظات','In Muharib / Notes'),'y',X('المشاركة للملاحظات','Share to Notes')],[X('رسالة','Message'),X('جاهزة في واتساب/الرسائل/البريد','Ready in WhatsApp/Messages/Mail'),'y',X('الإرسال ضغطة منك','Send = one tap')],[X('فتح تطبيق','Open app'),X('روابط آبل المعروفة','Known Apple links'),'w',X('بعضها ما يفتح من المتصفح','Some don’t open from Safari')],[X('فهم الطلب','Understanding'),AI.live()?AI.label():X('قواعد على الجهاز','On-device rules'),AI.live()?'y':'w',AI.live()?X('مفعّل','On'):X('الذكاء يحتاج خادم ومفاتيح','AI needs proxy + keys')],[X('قراءة الصور','Screenshots'),X('على جهازك','On your device'),'y',X('بعد موافقتك','After your OK')],[X('Siri / App Intents','Siri / App Intents'),X('نسخة App Store','App Store build'),'n',X('مو متاح للموقع','Not for the web app')]];
  return `${FKG.card()}<div class="card"><div class="set"><span class="si">${I.user}</span><div class="tx"><input class="input" id="setName" value="${esc(S.user.name)}" placeholder="${X('اسمك','Your name')}" style="height:44px"></div></div>
  <div class="set"><span class="si">${I.globe}</span><div class="tx">${X('اللغة','Language')}</div>${seg('setLang',[['ar','العربية'],['en','English']],S.lang)}</div>
  <div class="set"><span class="si">${I.moon}</span><div class="tx">${X('الوضع','Appearance')}</div>${seg('setTheme',[['auto',X('تلقائي','Auto')],['light',X('صباحي','Light')],['dark',X('مسائي','Dark')]],S.set.theme)}</div>
  <div class="set"><span class="si">${I.bell}</span><div class="tx">${X('التنبيه قبل الموعد','Alert before')}<small>${X('بالدقايق','minutes')}</small></div>${seg('setAlarm',[['0','0'],['10','10'],['30','30'],['60','60']],String(S.set.alarm))}</div></div>
- <p class="label2">${X('الذكاء الاصطناعي','AI provider')}</p>
- <div class="card" style="padding:10px 12px">${seg('setAI',Object.keys(AIP).map(k=>[k,X(AIP[k][0],AIP[k][1])]),c.p)}
- ${c.p==='demo'?`<p class="demo" style="text-align:start;margin:8px 0 2px">${X('الوضع التجريبي: محارب يفهم الطلب بقواعد على جهازك، بدون إنترنت وبدون مفاتيح.','Demo Mode: Muharib understands requests with on-device rules — no internet, no keys.')}</p>`:`<p class="label" style="margin-top:9px">${X('رابط الخادم الوسيط (Worker)','Proxy (Worker) URL')}</p><input class="input" id="aiUrl" dir="ltr" placeholder="https://fikkha-ai.xxx.workers.dev" value="${esc(c.url)}"><p class="demo" style="text-align:start;margin:6px 0 2px">${AI.live()?`<span class="y">● ${X('مفعّل','On')}</span> — `:`<span class="w">● ${X('يحتاج رابط','Needs a URL')}</span> — `}${X('المفاتيح ما تنحط هني أبدًا؛ تنحفظ كأسرار داخل الخادم الوسيط وهو يكلّم الواجهة الرسمية.','Keys never go here; they live as secrets in the proxy, which calls the official API.')}</p>`}</div>
- <p class="label2">${X('استقبال من تطبيقات ثانية','Receive from other apps')}</p>
- <details class="card" style="padding:10px 12px"><summary><b>${X('ربط زر «مشاركة» في الآيفون مع محارب','Add Muharib to the iPhone Share button')}</b><small style="display:block;color:var(--muted)">${X('عن طريق تطبيق الاختصارات — مرة وحدة بس','Using the Shortcuts app — one time only')}</small></summary>
+ <div class="grps">
+ <details class="card grp" data-g="ai"${GO.ai?' open':''}><summary class="set"><span class="si">${I.spark}</span><div class="tx">${X('الذكاء الاصطناعي','AI provider')}<small>${AI.label()}</small></div><span class="gch">${I.chev}</span></summary><div class="gb">${seg('setAI',Object.keys(AIP).map(k=>[k,X(AIP[k][0],AIP[k][1])]),c.p)}
+ ${c.p==='demo'?`<p class="demo" style="text-align:start;margin:8px 0 2px">${X('الوضع التجريبي: محارب يفهم الطلب بقواعد على جهازك، بدون إنترنت وبدون مفاتيح.','Demo Mode: Muharib understands requests with on-device rules — no internet, no keys.')}</p>`:`<p class="label" style="margin-top:9px">${X('رابط الخادم الوسيط (Worker)','Proxy (Worker) URL')}</p><input class="input" id="aiUrl" dir="ltr" placeholder="https://fikkha-ai.xxx.workers.dev" value="${esc(c.url)}"><p class="demo" style="text-align:start;margin:6px 0 2px">${AI.live()?`<span class="y">● ${X('مفعّل','On')}</span> — `:`<span class="w">● ${X('يحتاج رابط','Needs a URL')}</span> — `}${X('المفاتيح ما تنحط هني أبدًا؛ تنحفظ كأسرار داخل الخادم الوسيط وهو يكلّم الواجهة الرسمية.','Keys never go here; they live as secrets in the proxy, which calls the official API.')}</p>`}</div></details>
+ <details class="card grp" data-g="share"${GO.share?' open':''}><summary class="set"><span class="si">${I.share}</span><div class="tx">${X('استقبال من تطبيقات ثانية','Receive from other apps')}<small>${X('ربط زر «مشاركة» في الآيفون مع محارب','Add Muharib to the iPhone Share button')}</small></div><span class="gch">${I.chev}</span></summary><div class="gb"><small style="display:block;color:var(--muted)">${X('عن طريق تطبيق الاختصارات — مرة وحدة بس','Using the Shortcuts app — one time only')}</small>
  <ol class="steps"><li>${X('افتح «الاختصارات» ← + ← سمّه «محارب»','Open Shortcuts ← + ← name it “Muharib”')}</li><li>${X('الإعدادات (i) ← فعّل «إظهار في ورقة المشاركة» (نص وصور)','Settings (i) ← turn on “Show in Share Sheet” (text, images)')}</li><li>${X('أضف «ترميز URL» لمدخلات الاختصار','Add “URL Encode” on Shortcut Input')}</li><li>${X('أضف «فتح عناوين URL» بالرابط تحت + النص المرمّز','Add “Open URLs” with the link below + the encoded text')}</li></ol>
- <div class="code">${esc(SHORT_URL())}</div><button class="btn soft sm" data-a="copyShort">${I.copy} ${X('انسخ الرابط','Copy link')}</button></details>
- <p class="label2">${X('شنو يشتغل الحين','What works now')}</p>
- <div class="cap"><div class="r h"><span>${X('المهمة','Task')}</span><span>${X('عن طريق','Via')}</span><span>${X('الحالة','Status')}</span><span>${X('ملاحظة','Note')}</span></div>${cap.map(r=>`<div class="r"><b>${r[0]}</b><span>${r[1]}</span><span class="${r[2]}">${r[2]==='y'?'✓ '+X('يشتغل','Works'):r[2]==='w'?'~ '+X('جزئي','Partial'):'✕ '+X('لاحقًا','Later')}</span><span>${r[3]}</span></div>`).join('')}</div>
- <p class="label2">${X('بياناتك','Your data')} <small style="font-weight:400">· ${X('محفوظة على هذا الجهاز فقط','Saved on this device only')}</small></p>
- <div class="card"><button class="set" data-a="loadDemo"><span class="si">${I.layers}</span><div class="tx">${X('تحميل بيانات تجريبية','Load sample data')}</div></button>
+ <div class="code">${esc(SHORT_URL())}</div><button class="btn soft sm" data-a="copyShort">${I.copy} ${X('انسخ الرابط','Copy link')}</button></div></details>
+ <details class="card grp" data-g="cap"${GO.cap?' open':''}><summary class="set"><span class="si">${I.check}</span><div class="tx">${X('شنو يشتغل الحين','What works now')}</div><span class="gch">${I.chev}</span></summary><div class="gb"><div class="cap"><div class="r h"><span>${X('المهمة','Task')}</span><span>${X('عن طريق','Via')}</span><span>${X('الحالة','Status')}</span><span>${X('ملاحظة','Note')}</span></div>${cap.map(r=>`<div class="r"><b>${r[0]}</b><span>${r[1]}</span><span class="${r[2]}">${r[2]==='y'?'✓ '+X('يشتغل','Works'):r[2]==='w'?'~ '+X('جزئي','Partial'):'✕ '+X('لاحقًا','Later')}</span><span>${r[3]}</span></div>`).join('')}</div></div></details>
+ <details class="card grp" data-g="data"${GO.data?' open':''}><summary class="set"><span class="si">${I.layers}</span><div class="tx">${X('بياناتك','Your data')}<small>${X('محفوظة على هذا الجهاز فقط','Saved on this device only')}</small></div><span class="gch">${I.chev}</span></summary><div class="gb"><button class="set" data-a="loadDemo"><span class="si">${I.layers}</span><div class="tx">${X('تحميل بيانات تجريبية','Load sample data')}</div></button>
  <button class="set" data-a="replay"><span class="si">${I.spark}</span><div class="tx">${X('عرض الانترو من جديد','Replay the intro')}</div></button>
  <button class="set" data-a="showNotice"><span class="si">${I.shield}</span><div class="tx">${X('التنويه','The note')}</div></button>
  <button class="set" data-a="clearHist"><span class="si">${I.undo}</span><div class="tx">${armed==='hist'?X('متأكد؟ اضغط مرة ثانية','Sure? Tap again'):X('مسح السجل','Clear history')}</div></button>
- <button class="set" data-a="wipe"><span class="si" style="background:var(--red-soft);color:var(--red)">${I.trash}</span><div class="tx" style="color:var(--red)">${armed==='wipe'?X('متأكد؟ بينحذف كل شي','Sure? Everything will be deleted'):X('حذف كل البيانات','Delete all data')}</div></button></div>
+ <button class="set" data-a="wipe"><span class="si" style="background:var(--red-soft);color:var(--red)">${I.trash}</span><div class="tx" style="color:var(--red)">${armed==='wipe'?X('متأكد؟ بينحذف كل شي','Sure? Everything will be deleted'):X('حذف كل البيانات','Delete all data')}</div></button></div></details></div>
  <p class="demo">MUHARIB — ${X('نسخة تجريبية · الفكرة والتطوير: عبدالرحمن الفهد','trial version · Idea & development: Abdulrahman Al-Fahad')}<br><span class="fakkah" style="margin-top:6px;color:var(--ink)">${NOTCH}FIKKHA</span></p>`}
 function runV(){const its=sheet.ids.map(byId).filter(Boolean);const G=st=>its.filter(i=>st.includes(i.status));
  const ok=G(['done','set','open']),tp=G(['tap','handed']),nd=G(['need']);
@@ -1093,7 +1122,7 @@ return {card,show,acct,redraw:draw};})();
 /* ===== البحث داخل التطبيق: مهامك + الأقسام والإعدادات ===== */
 const nz=v=>norm(String(v==null?'':v).replace(/[ً-ْٰـ]/g,'')).replace(/ٱ/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim();
 const sScore=(q,title,rest)=>{const ws=nz(q).split(' ').filter(Boolean);if(!ws.length)return 0;const t=nz(title),all=t+' '+nz(rest);if(!ws.every(w=>all.includes(w)||(w.length>4&&w.startsWith('ال')&&all.includes(w.slice(2)))))return 0;const q0=ws.join(' ');return t.startsWith(q0)?3:t.includes(q0)?2:1};
-const goMe=sel=>()=>{sheet=null;tab='me';armed='';render();setTimeout(()=>{const el=$(sel);const r=el&&(el.closest('.set,.card,details,.fkg-card')||el);if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.remove('srhl');void r.offsetWidth;r.classList.add('srhl');if(r.tagName==='DETAILS')r.open=true}},60)};
+const goMe=sel=>()=>{sheet=null;tab='me';armed='';render();setTimeout(()=>{const el=$(sel);for(let g=el&&el.closest('details');g;g=g.parentElement&&g.parentElement.closest('details')){g.open=true;if(g.dataset.g)GO[g.dataset.g]=true}const r=el&&(el.closest('.set,.card,details,.fkg-card')||el);if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.remove('srhl');void r.offsetWidth;r.classList.add('srhl');if(r.tagName==='DETAILS')r.open=true}},60)};
 const goTab=v=>()=>A.tab(v);
 const SECS=[
  {ic:'home',c:HUE.new,ar:['الرئيسية','مهمة جديدة، بانتظارك، مواعيدي، السجل'],en:['Home','New task, waiting, dates, history'],k:'رئيسيه home main',go:goTab('home'),q:1},
